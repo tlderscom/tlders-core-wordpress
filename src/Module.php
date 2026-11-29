@@ -44,8 +44,26 @@ abstract class Module {
 		return array();
 	}
 
+	/**
+	 * What the free plugin does, one line each, for the Free vs Pro page.
+	 *
+	 * @return string[]
+	 */
+	public function free_features(): array {
+		return array();
+	}
+
+	/**
+	 * Pro features this plugin can gain from TLDers Pro: id => [ 'label' => …, 'description' => … ].
+	 * Declared only; the code lives in TLDers Pro. Check them with Features::can_use( id ).
+	 */
+	public function pro_features(): array {
+		return array();
+	}
+
 	public function boot(): void {
 		Plugin::instance()->register_module( $this );
+		Features::declare( $this->slug(), $this->pro_features() );
 
 		// settings_fields() uses translations, so only call it after init (WP 6.7+ warns otherwise).
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ), 20 );

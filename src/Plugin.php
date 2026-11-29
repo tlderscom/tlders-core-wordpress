@@ -23,6 +23,7 @@ final class Plugin {
 	public function boot(): void {
 		add_action( 'init', array( $this, 'register_assets' ) );
 		add_action( 'admin_menu', array( $this, 'admin_menu' ), 5 );
+		( new Upgrade() )->boot();
 	}
 
 	public function register_module( Module $module ): void {
@@ -78,7 +79,9 @@ final class Plugin {
 		echo '<p>' . esc_html__( 'Active TLDers plugins on this site:', 'tlders-core' ) . '</p>';
 
 		if ( ! $this->modules ) {
-			echo '<p><em>' . esc_html__( 'No TLDers plugins are active yet.', 'tlders-core' ) . '</em></p></div>';
+			echo '<p><em>' . esc_html__( 'No TLDers plugins are active yet.', 'tlders-core' ) . '</em></p>';
+			Upgrade::render_data_setting();
+			echo '</div>';
 			return;
 		}
 
@@ -90,6 +93,8 @@ final class Plugin {
 			echo '<td>' . esc_html( $module->description() ) . '</td>';
 			echo '<td>' . implode( ' ', array_map( static fn( $s ) => '<code>[' . esc_html( $s ) . ']</code>', $module->shortcodes() ) ) . '</td></tr>';
 		}
-		echo '</tbody></table></div>';
+		echo '</tbody></table>';
+		Upgrade::render_data_setting();
+		echo '</div>';
 	}
 }

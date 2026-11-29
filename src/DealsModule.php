@@ -50,6 +50,25 @@ abstract class DealsModule extends Module {
 		return array( $this->shortcode_tag() );
 	}
 
+	public function free_features(): array {
+		return array(
+			__( 'Deals with coupon codes, prices, start and expiry dates, terms', 'tlders-core' ),
+			__( '"Show code" coupon reveal that copies the code and opens the deal', 'tlders-core' ),
+			__( 'Expired deals hidden at once and unpublished later', 'tlders-core' ),
+			__( 'Tracked affiliate links, filters and sorting in the shortcode and block', 'tlders-core' ),
+		);
+	}
+
+	/** Pro features of every deals plugin; ids are prefixed with the plugin's slug. */
+	public function pro_features(): array {
+		$s = $this->slug();
+		return array(
+			$s . '.csv'     => array( 'label' => __( 'CSV import and export', 'tlders-core' ), 'description' => __( 'Export every deal to a spreadsheet, and add or update deals in bulk from a CSV file.', 'tlders-core' ) ),
+			$s . '.bulk'    => array( 'label' => __( 'Bulk actions', 'tlders-core' ), 'description' => __( 'Extend expiry dates, mark deals as verified today and duplicate deals from the deals list.', 'tlders-core' ) ),
+			$s . '.layouts' => array( 'label' => __( 'Extra layouts and countdowns', 'tlders-core' ), 'description' => __( 'Compact table, grid and featured layouts, plus a live countdown for deals that end soon.', 'tlders-core' ) ),
+		);
+	}
+
 	public function fields(): array {
 		$base = array(
 			'merchant'      => array( 'group' => 'deal', 'type' => 'string', 'label' => $this->merchant_label() ),
@@ -410,7 +429,7 @@ abstract class DealsModule extends Module {
 	}
 
 	public function shortcode( $atts ): string {
-		$defaults = array( 'limit' => 12, 'orderby' => 'newest', 'show_expired' => 'no', 'ids' => '' );
+		$defaults = array( 'limit' => 12, 'orderby' => 'newest', 'show_expired' => 'no', 'ids' => '', 'layout' => 'cards', 'countdown' => 'no' );
 		foreach ( array_keys( $this->filter_map() ) as $attr ) {
 			$defaults[ $attr ] = '';
 		}
@@ -428,7 +447,26 @@ abstract class DealsModule extends Module {
 			return '<p class="tlders-deals-empty">' . esc_html__( 'No active deals right now. Check back soon.', 'tlders-core' ) . '</p>';
 		}
 		$this->enqueue_deal_assets();
+		/**
+		 * Render deals another way (TLDers Pro adds table, grid and featured layouts and countdowns).
+		 * Return null to keep the standard cards. Without Pro, layout and countdown are ignored.
+		 */
+		$html = apply_filters( 'tlders_deals_render', null, $deals, $atts, $this );
+		if ( is_string( $html ) && '' !== $html ) {
+			return $html;
+		}
 		return '<div class="tlders-tool tlders-deals">' . implode( '', array_map( array( $this, 'card' ), $deals ) ) . '</div>';
+	}
+
+	/** Pro previews on the deals settings page (TLDers Pro adds the real tools here). */
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds import, export and other tools for this deals plugin here. */
+		do_action( 'tlders_deals_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 
 	public function single_content( string $content ): string {

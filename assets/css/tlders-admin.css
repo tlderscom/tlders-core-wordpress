@@ -1,0 +1,13 @@
+/* TLDers admin: Pro badges, locked feature boxes and the Free vs Pro page. */
+.tlders-pro-badge{display:inline-block;padding:0 6px;border-radius:3px;background:#2271b1;color:#fff;font-size:11px;font-weight:600;line-height:18px;letter-spacing:.02em;vertical-align:middle;text-transform:uppercase}
+.tlders-locked{max-width:760px;margin:16px 0;padding:12px 16px;border:1px solid #c3c4c7;border-left:4px solid #2271b1;background:#fff}
+.tlders-locked h3{margin:.3em 0}
+.tlders-locked__preview{position:relative;max-height:160px;overflow:hidden;opacity:.55;pointer-events:none;user-select:none}
+.tlders-locked__preview:after{content:"";position:absolute;inset:auto 0 0;height:48px;background:linear-gradient(transparent,#fff)}
+.tlders-fvp__status{max-width:760px;padding:4px 16px;background:#fff;border:1px solid #c3c4c7}
+.tlders-fvp__table{max-width:760px}
+.tlders-fvp__table th:not(:first-child),.tlders-fvp__table td:not(:first-child){width:64px;text-align:center}
+.tlders-yes{color:#00a32a;font-weight:600}
+.tlders-no{color:#8c8f94}
+.tlders-on{color:#00a32a;font-style:normal;font-size:12px}
+.tlders-off{color:#8c8f94;font-style:normal;font-size:12px}
