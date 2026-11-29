@@ -1,0 +1,41 @@
+/* TLDers Core — shared tool styles. Override the custom properties in your theme. */
+.tlders-tool {
+	--tlders-accent: #2563eb;
+	--tlders-accent-text: #fff;
+	--tlders-border: #d4d4d8;
+	--tlders-muted: #6b7280;
+	--tlders-radius: 8px;
+	--tlders-ok: #15803d;
+	--tlders-warn: #b45309;
+	--tlders-bad: #b91c1c;
+	margin: 1.5em 0;
+}
+.tlders-tool__form { display: flex; flex-wrap: wrap; gap: .5em; align-items: stretch; }
+.tlders-tool__form input[type=text],
+.tlders-tool__form input[type=search],
+.tlders-tool__form select {
+	flex: 1 1 14em; min-width: 0; padding: .6em .8em; font: inherit;
+	border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius);
+}
+.tlders-tool__form select { flex: 0 1 8em; }
+.tlders-btn {
+	padding: .6em 1.2em; font: inherit; font-weight: 600; cursor: pointer;
+	background: var(--tlders-accent); color: var(--tlders-accent-text);
+	border: 0; border-radius: var(--tlders-radius);
+}
+.tlders-btn:disabled { opacity: .6; cursor: progress; }
+.tlders-tool__results:empty { display: none; }
+.tlders-tool__results { margin-top: 1em; overflow-x: auto; }
+.tlders-table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.tlders-table th, .tlders-table td { text-align: left; vertical-align: top; padding: .5em .6em; border-bottom: 1px solid var(--tlders-border); word-break: break-word; }
+.tlders-table th { width: 30%; font-weight: 600; }
+.tlders-table thead th { width: auto; }
+.tlders-loading { color: var(--tlders-muted); }
+.tlders-error { color: var(--tlders-bad); font-weight: 600; }
+.tlders-badge { display: inline-block; padding: .1em .55em; border-radius: 999px; font-size: .85em; font-weight: 600; border: 1px solid currentColor; }
+.tlders-badge--ok { color: var(--tlders-ok); }
+.tlders-badge--warn { color: var(--tlders-warn); }
+.tlders-badge--bad { color: var(--tlders-bad); }
+.tlders-badge--neutral { color: var(--tlders-muted); }
+.tlders-raw { max-height: 24em; overflow: auto; padding: 1em; background: rgba(127,127,127,.08); border-radius: var(--tlders-radius); font-size: .85em; white-space: pre-wrap; }
+.tlders-summary { margin: 0 0 .75em; font-weight: 600; }
