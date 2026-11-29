@@ -39,3 +39,36 @@
 .tlders-badge--neutral { color: var(--tlders-muted); }
 .tlders-raw { max-height: 24em; overflow: auto; padding: 1em; background: rgba(127,127,127,.08); border-radius: var(--tlders-radius); font-size: .85em; white-space: pre-wrap; }
 .tlders-summary { margin: 0 0 .75em; font-weight: 600; }
+
+/* Shared: stars and deals (used by deals plugins) */
+.tlders-stars { color: #d97706; white-space: nowrap; }
+.tlders-stars__num { color: var(--tlders-muted, #6b7280); }
+.tlders-deals { display: grid; gap: 1rem; }
+.tlders-deal {
+	display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; align-items: center;
+	padding: 1rem 1.1rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius);
+}
+.tlders-deal.is-expired { opacity: .6; }
+.tlders-deal__logo { width: 3.5rem; height: 3.5rem; object-fit: contain; border-radius: 6px; }
+.tlders-deal__logo--text { display: grid; place-items: center; font-weight: 700; font-size: 1.4rem; background: rgba(127,127,127,.12); }
+.tlders-deal__body > * { margin: 0 0 .3rem; }
+.tlders-deal__merchant { font-size: .85em; color: var(--tlders-muted); text-transform: uppercase; letter-spacing: .03em; }
+.tlders-deal__title { font-size: 1.1rem; line-height: 1.3; }
+.tlders-deal__title a { text-decoration: none; }
+.tlders-deal__badges { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tlders-deal__badge { font-size: .8em; font-weight: 700; padding: .15em .6em; border-radius: 999px; background: rgba(21,128,61,.12); color: var(--tlders-ok); }
+.tlders-deal__badge--excl { background: rgba(37,99,235,.12); color: var(--tlders-accent); }
+.tlders-deal__price del { color: var(--tlders-muted); }
+.tlders-deal__meta { font-size: .9em; color: var(--tlders-muted); }
+.tlders-deal__excerpt { font-size: .92em; }
+.tlders-deal__terms { font-size: .85em; color: var(--tlders-muted); }
+.tlders-deal__action { display: flex; flex-direction: column; align-items: stretch; gap: .35rem; text-align: center; min-width: 9rem; }
+.tlders-deal__action .tlders-btn { text-decoration: none; }
+.tlders-deal__action small { color: var(--tlders-muted); font-size: .8em; }
+.tlders-deal__code { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .45em .6em; border: 2px dashed var(--tlders-accent); border-radius: var(--tlders-radius); }
+.tlders-deal__code code { font-weight: 700; font-size: 1.05em; background: none; }
+.tlders-deal__copy { font: inherit; font-size: .8em; padding: .15em .55em; cursor: pointer; border: 1px solid var(--tlders-border); border-radius: 4px; background: transparent; color: inherit; }
+@media (max-width: 640px) {
+	.tlders-deal { grid-template-columns: auto minmax(0, 1fr); }
+	.tlders-deal__action { grid-column: 1 / -1; }
+}

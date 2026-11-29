@@ -42,6 +42,7 @@ final class Plugin {
 		$base = plugins_url( 'assets/', TLDERS_CORE_FILE );
 		wp_register_style( 'tlders-core', $base . 'css/tlders.css', array(), TLDERS_CORE_VERSION );
 		wp_register_script( 'tlders-core', $base . 'js/tlders.js', array(), TLDERS_CORE_VERSION, true );
+		wp_register_script( 'tlders-deals', $base . 'js/tlders-deals.js', array(), TLDERS_CORE_VERSION, true );
 		wp_add_inline_script(
 			'tlders-core',
 			'window.TLDersConfig = ' . wp_json_encode(
