@@ -21,14 +21,23 @@ final class Features {
 
 	private static ?ProProvider $provider = null;
 
+	/** @var array<string, callable> Declarations not read yet, by plugin. */
+	private static array $pending = array();
+
 	/**
 	 * Declare Pro features for a plugin.
 	 *
-	 * @param string $plugin   Module slug, e.g. "links".
-	 * @param array  $features id => [ 'label' => …, 'description' => … ]. Ids are global, e.g. "links.geo".
+	 * @param string         $plugin   Module slug, e.g. "links".
+	 * @param array|callable $features id => [ 'label' => …, 'description' => … ]. Ids are global, e.g. "links.geo".
+	 *                                 A callable returning that array is read on first use, so plugins
+	 *                                 can declare early without loading translations before init.
 	 */
-	public static function declare( string $plugin, array $features ): void {
-		foreach ( $features as $id => $f ) {
+	public static function declare( string $plugin, $features ): void {
+		if ( is_callable( $features ) ) {
+			self::$pending[ $plugin ] = $features;
+			return;
+		}
+		foreach ( (array) $features as $id => $f ) {
 			self::$features[ (string) $id ] = array(
 				'plugin'      => $plugin,
 				'label'       => (string) ( $f['label'] ?? $id ),
@@ -37,8 +46,19 @@ final class Features {
 		}
 	}
 
+	/** Read pending declarations. */
+	private static function resolve(): void {
+		while ( self::$pending ) {
+			$plugin = (string) array_key_first( self::$pending );
+			$cb     = self::$pending[ $plugin ];
+			unset( self::$pending[ $plugin ] );
+			self::declare( $plugin, (array) call_user_func( $cb ) );
+		}
+	}
+
 	/** @return array<string, array{plugin:string, label:string, description:string}> */
 	public static function all( string $plugin = '' ): array {
+		self::resolve();
 		return '' === $plugin ? self::$features : array_filter( self::$features, static fn( $f ) => $f['plugin'] === $plugin );
 	}
 
@@ -70,13 +90,22 @@ final class Features {
 	 * callbacks, form handlers and cron jobs alike, never only to hide a button.
 	 */
 	public static function can_use( string $feature ): bool {
-		$ok = isset( self::$features[ $feature ] ) && null !== self::$provider && self::$provider->grants( $feature );
+		// Before init, declarations are not read yet (their labels need translations); the provider
+		// only grants features of Pro modules whose free plugin is active, so it decides alone.
+		if ( did_action( 'init' ) || ! self::$pending ) {
+			self::resolve();
+			$known = isset( self::$features[ $feature ] );
+		} else {
+			$known = isset( self::$features[ $feature ] ) || null !== self::$provider;
+		}
+		$ok = $known && null !== self::$provider && self::$provider->grants( $feature );
 		// The filter can only take a feature away (e.g. per role), never grant one.
 		return $ok && (bool) apply_filters( 'tlders_can_use_feature', true, $feature );
 	}
 
 	/** Standard refusal for REST and AJAX handlers. */
 	public static function denied( string $feature ): WP_Error {
+		self::resolve();
 		$label = self::$features[ $feature ]['label'] ?? $feature;
 		/* translators: %s feature name */
 		return new WP_Error( 'tlders_pro_required', sprintf( __( '%s is a TLDers Pro feature.', 'tlders-core' ), $label ), array( 'status' => 403, 'feature' => $feature ) );
@@ -108,6 +137,7 @@ final class Features {
 	 * Shows "Activate license" instead of "Upgrade" when TLDers Pro is installed but not licensed.
 	 */
 	public static function locked( string $feature, string $preview_html = '' ): string {
+		self::resolve();
 		$f = self::$features[ $feature ] ?? array( 'label' => $feature, 'description' => '' );
 		if ( self::pro_installed() ) {
 			$button = '<a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=tlders-pro-license' ) ) . '">' . esc_html__( 'Activate license', 'tlders-core' ) . '</a>';

@@ -4,7 +4,7 @@ Tags: domains, hosting, affiliate, tools, framework
 Requires at least: 6.5
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,6 +30,9 @@ Deleting a TLDers plugin keeps its data by default, so reinstalling brings every
 TLDers Core itself contacts no external service. The "Upgrade to Pro" links open tlders.com in your browser only when you click them.
 
 == Changelog ==
+
+= 0.3.1 =
+* Fix: Pro feature labels are read on first use, so plugins no longer load translations before init (WordPress 6.7+ notice).
 
 = 0.3.0 =
 * New: Free vs Pro page, Pro badges and one dismissible upgrade notice on TLDers screens.

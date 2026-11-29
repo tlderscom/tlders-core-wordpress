@@ -63,7 +63,7 @@ abstract class Module {
 
 	public function boot(): void {
 		Plugin::instance()->register_module( $this );
-		Features::declare( $this->slug(), $this->pro_features() );
+		Features::declare( $this->slug(), array( $this, 'pro_features' ) ); // Read on first use (after init), as the labels are translated.
 
 		// settings_fields() uses translations, so only call it after init (WP 6.7+ warns otherwise).
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ), 20 );
