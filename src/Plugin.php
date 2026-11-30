@@ -91,7 +91,7 @@ final class Plugin {
 			echo '<tr><td>' . ( $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $module->name() ) . '</a>' : esc_html( $module->name() ) ) . '</td>';
 			echo '<td>' . esc_html( $module->version() ) . '</td>';
 			echo '<td>' . esc_html( $module->description() ) . '</td>';
-			echo '<td>' . implode( ' ', array_map( static fn( $s ) => '<code>[' . esc_html( $s ) . ']</code>', $module->shortcodes() ) ) . '</td></tr>';
+			echo '<td>' . wp_kses( implode( ' ', array_map( static fn( $s ) => '<code>[' . esc_html( $s ) . ']</code>', $module->shortcodes() ) ), array( 'code' => array() ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 		Upgrade::render_data_setting();

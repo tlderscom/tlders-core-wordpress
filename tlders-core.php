@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers Core
  * Plugin URI:        https://tlders.com/
  * Description:       Shared framework for all TLDers plugins: admin menu, settings, typed fields, deals engine, the TLDers Pro feature gate, HTTP caching, domain helpers and rate limiting.
- * Version:           0.3.1
+ * Version:           0.3.2
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Author:            TLDers
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TLDERS_CORE_VERSION', '0.3.1' );
+define( 'TLDERS_CORE_VERSION', '0.3.2' );
 define( 'TLDERS_CORE_FILE', __FILE__ );
 define( 'TLDERS_CORE_DIR', plugin_dir_path( __FILE__ ) );
 

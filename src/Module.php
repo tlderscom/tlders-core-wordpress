@@ -224,7 +224,7 @@ abstract class Module {
 		}
 		echo '<div class="wrap"><h1>' . esc_html( $this->name() ) . '</h1>';
 		if ( $this->shortcodes() ) {
-			echo '<p>' . esc_html__( 'Shortcodes:', 'tlders-core' ) . ' ' . implode( ' ', array_map( static fn( $s ) => '<code>[' . esc_html( $s ) . ']</code>', $this->shortcodes() ) ) . '</p>';
+			echo '<p>' . esc_html__( 'Shortcodes:', 'tlders-core' ) . ' ' . wp_kses( implode( ' ', array_map( static fn( $s ) => '<code>[' . esc_html( $s ) . ']</code>', $this->shortcodes() ) ), array( 'code' => array() ) ) . '</p>';
 		}
 		echo '<form method="post" action="options.php">';
 		settings_fields( $this->page_slug() );
