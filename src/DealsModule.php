@@ -444,7 +444,7 @@ abstract class DealsModule extends Module {
 		}
 
 		if ( ! $deals ) {
-			return '<p class="tlders-deals-empty">' . esc_html__( 'No active deals right now. Check back soon.', 'tlders-core' ) . '</p>';
+			return self::kses( '<p class="tlders-deals-empty">' . esc_html__( 'No active deals right now. Check back soon.', 'tlders-core' ) . '</p>' );
 		}
 		$this->enqueue_deal_assets();
 		/**
@@ -453,9 +453,9 @@ abstract class DealsModule extends Module {
 		 */
 		$html = apply_filters( 'tlders_deals_render', null, $deals, $atts, $this );
 		if ( is_string( $html ) && '' !== $html ) {
-			return $html;
+			return self::kses( $html );
 		}
-		return '<div class="tlders-tool tlders-deals">' . implode( '', array_map( array( $this, 'card' ), $deals ) ) . '</div>';
+		return self::kses( '<div class="tlders-tool tlders-deals">' . implode( '', array_map( array( $this, 'card' ), $deals ) ) . '</div>' );
 	}
 
 	/** Pro previews on the deals settings page (TLDers Pro adds the real tools here). */
@@ -464,7 +464,7 @@ abstract class DealsModule extends Module {
 		do_action( 'tlders_deals_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}
@@ -478,6 +478,6 @@ abstract class DealsModule extends Module {
 			return $content;
 		}
 		$this->enqueue_deal_assets();
-		return '<div class="tlders-tool tlders-deals tlders-deals--single">' . $this->card( $d, false ) . '</div>' . $content;
+		return self::kses( '<div class="tlders-tool tlders-deals tlders-deals--single">' . $this->card( $d, false ) . '</div>' ) . $content;
 	}
 }

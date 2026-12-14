@@ -112,13 +112,13 @@ final class Upgrade {
 			echo '<h2>' . esc_html( $m->name() ) . '</h2>';
 			echo '<table class="widefat tlders-fvp__table"><thead><tr><th>' . esc_html__( 'Feature', 'tlders-core' ) . '</th><th>' . esc_html__( 'Free', 'tlders-core' ) . '</th><th>' . esc_html__( 'Pro', 'tlders-core' ) . '</th></tr></thead><tbody>';
 			foreach ( $m->free_features() as $line ) {
-				echo '<tr><td>' . esc_html( $line ) . '</td><td>' . $yes . '</td><td>' . $yes . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static markup.
+				echo wp_kses_post( '<tr><td>' . esc_html( $line ) . '</td><td>' . $yes . '</td><td>' . $yes . '</td></tr>' );
 			}
 			foreach ( Features::all( $m->slug() ) as $id => $f ) {
 				$state = $provider ? ( Features::can_use( $id ) ? ' <em class="tlders-on">' . esc_html__( 'Unlocked', 'tlders-core' ) . '</em>' : ' <em class="tlders-off">' . esc_html__( 'Locked', 'tlders-core' ) . '</em>' ) : '';
-				echo '<tr><td><strong>' . esc_html( $f['label'] ) . '</strong> ' . Features::badge() . $state . ( $f['description'] ? '<br><span class="description">' . esc_html( $f['description'] ) . '</span>' : '' ) . '</td><td>' . $no . '</td><td>' . $yes . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
+				echo wp_kses_post( '<tr><td><strong>' . esc_html( $f['label'] ) . '</strong> ' . Features::badge() . $state . ( $f['description'] ? '<br><span class="description">' . esc_html( $f['description'] ) . '</span>' : '' ) . '</td><td>' . $no . '</td><td>' . $yes . '</td></tr>' );
 			}
-			echo '<tr><td>' . esc_html__( 'Priority support', 'tlders-core' ) . '</td><td>' . $no . '</td><td>' . $yes . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			echo wp_kses_post( '<tr><td>' . esc_html__( 'Priority support', 'tlders-core' ) . '</td><td>' . $no . '</td><td>' . $yes . '</td></tr>' );
 			echo '</tbody></table>';
 		}
 		echo '<p class="description">' . esc_html__( 'If a Pro license expires, Pro features you already have keep working; renew to get new versions and support. Free features never depend on a license, and no data is ever deleted.', 'tlders-core' ) . '</p>';

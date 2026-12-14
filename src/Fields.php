@@ -154,14 +154,21 @@ final class Fields {
 				return;
 		}
 		$type  = array( 'number' => 'number', 'integer' => 'number', 'url' => 'url', 'email' => 'email', 'date' => 'date', 'color' => 'color' )[ $field['type'] ] ?? 'text';
-		$extra = 'number' === $field['type'] ? ' step="0.01" min="' . esc_attr( (string) ( $field['min'] ?? 0 ) ) . '"' : ( 'integer' === $field['type'] ? ' step="1" min="' . esc_attr( (string) ( $field['min'] ?? 0 ) ) . '"' : '' );
+		$step  = 'number' === $field['type'] ? '0.01' : ( 'integer' === $field['type'] ? '1' : '' );
+		$min   = (string) ( $field['min'] ?? 0 );
+		$extra = '' === $step ? '' : sprintf( ' step="%s" min="%s"', esc_attr( $step ), esc_attr( $min ) );
 		$class = in_array( $type, array( 'text', 'url', 'email' ), true ) ? 'regular-text' : ( 'number' === $type ? 'small-text' : '' );
-		printf( '<input type="%s" id="%s" name="%s" value="%s" class="%s"%s>', esc_attr( $type ), esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ), esc_attr( $class ), $extra ); // phpcs:ignore WordPress.Security.EscapeOutput -- $extra is escaped above.
+		echo wp_kses( sprintf( '<input type="%s" id="%s" name="%s" value="%s" class="%s"%s>', esc_attr( $type ), esc_attr( $id ), esc_attr( $name ), esc_attr( (string) $value ), esc_attr( $class ), $extra ), array( 'input' => array( 'type' => true, 'id' => true, 'name' => true, 'value' => true, 'class' => true, 'step' => true, 'min' => true ) ) );
 	}
 
 	/** Read the posted array for a meta box (nonce must already be verified by the caller). */
 	public static function posted( string $input_name ): array {
-		return isset( $_POST[ $input_name ] ) && is_array( $_POST[ $input_name ] ) ? wp_unslash( $_POST[ $input_name ] ) : array(); // phpcs:ignore WordPress.Security -- each value is sanitized by save().
+		// The nonce is verified by Fields::can_save(), which every save handler calls before this.
+		if ( ! isset( $_POST[ $input_name ] ) || ! is_array( $_POST[ $input_name ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return array();
+		}
+		// Strip unsafe markup from every value here; save() then applies the per-field sanitizer.
+		return map_deep( wp_unslash( $_POST[ $input_name ] ), static fn( $v ) => is_string( $v ) ? wp_kses_post( $v ) : $v ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- nonce checked by the caller; values sanitized here.
 	}
 
 	/** Standard guard for save_post handlers. */

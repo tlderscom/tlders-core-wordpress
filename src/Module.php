@@ -282,6 +282,45 @@ abstract class Module {
 		}
 	}
 
+	/**
+	 * Allow-list for HTML that filters (for example from TLDers Pro) can return into shortcodes and content.
+	 * Post-content tags plus the form controls the tools use; scripts and inline event handlers are never allowed.
+	 */
+	public static function allowed_html(): array {
+		static $allowed = null;
+		if ( null === $allowed ) {
+			$g       = array( 'class' => true, 'id' => true, 'style' => true, 'title' => true, 'hidden' => true, 'role' => true, 'tabindex' => true, 'data-*' => true,
+				// wp_kses() only has a wildcard for data-*, so ARIA attributes are named one by one.
+				'aria-label' => true, 'aria-labelledby' => true, 'aria-describedby' => true, 'aria-hidden' => true, 'aria-live' => true, 'aria-expanded' => true, 'aria-controls' => true );
+			$allowed = wp_kses_allowed_html( 'post' );
+			$allowed['form']     = $g + array( 'action' => true, 'method' => true, 'novalidate' => true, 'enctype' => true );
+			$allowed['input']    = $g + array( 'type' => true, 'name' => true, 'value' => true, 'placeholder' => true, 'checked' => true, 'min' => true, 'max' => true, 'step' => true, 'required' => true, 'disabled' => true, 'for' => true, 'autocomplete' => true, 'accept' => true, 'size' => true, 'maxlength' => true, 'spellcheck' => true, 'inputmode' => true );
+			$allowed['select']   = $g + array( 'name' => true, 'required' => true, 'disabled' => true, 'multiple' => true );
+			$allowed['option']   = $g + array( 'value' => true, 'selected' => true );
+			$allowed['textarea'] = $g + array( 'name' => true, 'rows' => true, 'cols' => true, 'placeholder' => true, 'required' => true, 'disabled' => true, 'maxlength' => true, 'spellcheck' => true );
+			$allowed['label']    = $g + array( 'for' => true );
+			$allowed['button']   = $g + array( 'type' => true, 'name' => true, 'value' => true, 'disabled' => true );
+			$allowed['svg']      = $g + array( 'xmlns' => true, 'viewbox' => true, 'width' => true, 'height' => true, 'fill' => true, 'focusable' => true, 'preserveaspectratio' => true );
+			$allowed['rect']     = $g + array( 'x' => true, 'y' => true, 'width' => true, 'height' => true, 'fill' => true );
+			$allowed['title']    = array();
+			foreach ( array( 'path' => array( 'd' => true ), 'circle' => array( 'cx' => true, 'cy' => true, 'r' => true ), 'g' => array() ) as $tag => $extra ) {
+				$allowed[ $tag ] = $g + $extra + array( 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'transform' => true );
+			}
+		}
+		return $allowed;
+	}
+
+	/** Filter markup through the allow-list above. */
+	public static function kses( string $html ): string {
+		$allowed = self::allowed_html();
+		// Banners set their colours through CSS custom properties, and admin tables use a few layout properties; allow those for this call only.
+		$custom = static fn( array $props ): array => array_merge( $props, array( '--*', 'display' ) );
+		add_filter( 'safe_style_css', $custom );
+		$out = wp_kses( $html, $allowed );
+		remove_filter( 'safe_style_css', $custom );
+		return $out;
+	}
+
 	/** Standard markup for a tool form; the module JS binds to it. */
 	protected function tool_markup( string $class, string $fields_html, string $button ): string {
 		return sprintf(
