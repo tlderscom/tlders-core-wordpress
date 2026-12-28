@@ -11,9 +11,10 @@ defined( 'ABSPATH' ) || exit;
 final class Http {
 
 	/**
-	 * @return array|WP_Error Decoded JSON. A 404 becomes WP_Error code "tlders_http_404".
+	 * @param string[] $keep Top-level keys the caller uses; everything else is dropped. Empty keeps all.
+	 * @return array|WP_Error Decoded and sanitized JSON. A 404 becomes WP_Error code "tlders_http_404".
 	 */
-	public static function get_json( string $url, int $ttl = HOUR_IN_SECONDS, array $headers = array() ) {
+	public static function get_json( string $url, int $ttl = HOUR_IN_SECONDS, array $headers = array(), array $keep = array() ) {
 		$headers = array_merge( array( 'Accept' => 'application/json' ), $headers );
 		$key     = 'tlders_http_' . md5( $url . wp_json_encode( $headers ) );
 
@@ -47,9 +48,38 @@ final class Http {
 			return new WP_Error( 'tlders_bad_json', __( 'Upstream service returned an invalid response.', 'tlders-core' ), array( 'status' => 502 ) );
 		}
 
+		if ( $keep ) {
+			$data = array_intersect_key( $data, array_flip( $keep ) );
+		}
+		$data = self::sanitize( $data ); // Before it is cached or used.
+
 		if ( $ttl > 0 ) {
 			set_transient( $key, $data, $ttl );
 		}
 		return $data;
+	}
+
+	/**
+	 * Sanitizes data received from a remote server, key by key and by type: URLs with esc_url_raw(),
+	 * other text with sanitize_text_field(). Numbers and booleans are kept, anything else becomes null.
+	 *
+	 * @param mixed $value
+	 * @return mixed
+	 */
+	public static function sanitize( $value ) {
+		if ( is_array( $value ) ) {
+			$clean = array();
+			foreach ( $value as $key => $item ) {
+				$clean[ is_int( $key ) ? $key : sanitize_text_field( $key ) ] = self::sanitize( $item );
+			}
+			return $clean;
+		}
+		if ( is_int( $value ) || is_float( $value ) || is_bool( $value ) ) {
+			return $value;
+		}
+		if ( ! is_string( $value ) ) {
+			return null;
+		}
+		return preg_match( '#^https?://\S+$#i', $value ) ? esc_url_raw( $value, array( 'http', 'https' ) ) : sanitize_text_field( $value );
 	}
 }

@@ -470,7 +470,7 @@ abstract class DealsModule extends Module {
 	}
 
 	public function single_content( string $content ): string {
-		if ( ! $this->setting( 'single_box' ) || ! is_singular( $this->post_type() ) || ! in_the_loop() || ! is_main_query() ) {
+		if ( post_password_required() || ! $this->setting( 'single_box' ) || ! is_singular( $this->post_type() ) || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
 		}
 		$d = $this->deal( get_the_ID() );
