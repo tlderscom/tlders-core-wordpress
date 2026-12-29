@@ -122,7 +122,7 @@ final class Features {
 
 	/** Where "Upgrade to Pro" links go. Define TLDERS_PRO_URL in wp-config.php or use the filter to change it. */
 	public static function upgrade_url( string $from = '' ): string {
-		$url = defined( 'TLDERS_PRO_URL' ) ? (string) TLDERS_PRO_URL : 'https://tlders.com/';
+		$url = defined( 'TLDERS_PRO_URL' ) ? (string) TLDERS_PRO_URL : 'https://www.tlders.com/products/tlders-pro';
 		$url = $from ? add_query_arg( array( 'utm_source' => 'plugin', 'utm_medium' => 'upgrade', 'utm_campaign' => sanitize_key( $from ) ), $url ) : $url;
 		return esc_url_raw( (string) apply_filters( 'tlders_pro_upgrade_url', $url, $from ) );
 	}
